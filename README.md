@@ -1,6 +1,6 @@
 # Taller Mecánico
 
-> Documentación del proyecto · Versión 1.4.0 · Actualizada el 2026-11-10
+> Documentación del proyecto · Versión 1.5.0 · Actualizada el 2026-12-02
 
 Aplicación web modular para la operación de talleres mecánicos. Incluye identidad y acceso, talleres, clientes y vehículos, con autorización basada en roles y aislamiento de datos por taller.
 
@@ -101,6 +101,17 @@ Servicios locales:
 | POST | `/api/v1/workshops` | Roles autorizados | Registra un taller con fotografía. |
 
 Consulta `/docs` para conocer contratos, parámetros y respuestas vigentes.
+
+## Swagger, tokens y cabeceras de seguridad
+
+FastAPI publica la documentación interactiva Swagger UI en `/docs` y el contrato OpenAPI en `/openapi.json`. Los archivos de Swagger se sirven desde el propio proyecto, por lo que la documentación funciona también sin conexión a Internet mientras la API se ejecute localmente. En Swagger, el botón **Authorize** permite enviar un token de acceso Bearer únicamente durante pruebas autorizadas.
+
+- Los tokens de acceso JWT vencen a los 15 minutos.
+- Los tokens de renovación vencen a los 7 días, se almacenan como hash y pueden revocarse al cerrar sesión.
+- El backend valida la fecha `exp`, el tipo de token y el estado activo de la cuenta antes de permitir acceso.
+- La aplicación responde con `X-Frame-Options: DENY` y `Content-Security-Policy: frame-ancestors 'none'`, con lo que se impide incrustarla en iframes de otros sitios y se mitiga clickjacking.
+
+Para verificar estas medidas de forma autorizada con Burp Suite, trabaja únicamente contra la instancia local o el entorno propio: confirma que las respuestas incluyen las cabeceras anteriores y que un token vencido recibe una respuesta `401`. No pegues tokens reales en capturas, documentos o chats.
 
 ## Roles base
 
